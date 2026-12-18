@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Join-Path $PSScriptRoot '..')
 kubectl apply -f k8s/00-namespace.yaml
 kubectl apply -f k8s/01-configmap.yaml -f k8s/02-secret.yaml -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml
@@ -11,3 +12,4 @@ kubectl -n food-ordering create configmap grafana-dashboard --from-file=grafana/
 kubectl -n food-ordering create configmap grafana-alerts --from-file=grafana/alert-rule.json --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f k8s/08-monitoring.yaml
 kubectl -n food-ordering get deployments
+

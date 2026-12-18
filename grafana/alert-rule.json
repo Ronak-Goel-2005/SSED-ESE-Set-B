@@ -5,7 +5,7 @@
       "orgId": 1,
       "name": "food-ordering-latency",
       "folder": "Food Ordering",
-      "interval": "15s",
+      "interval": "30s",
       "rules": [
         {
           "uid": "food-high-latency",
@@ -103,3 +103,4 @@
     }
   ]
 }
+

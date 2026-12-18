@@ -16,7 +16,19 @@ docker push ronak0987/food-ordering-frontend:v1
 docker push ronak0987/food-ordering-backend:v1
 ~~~
 
-Registry: [frontend](https://hub.docker.com/r/ronak0987/food-ordering-frontend), [backend](https://hub.docker.com/r/ronak0987/food-ordering-backend). If using a different registry, tag the images and update the deployment image fields accordingly. For a local Kind fallback, use `kind load docker-image <image> --name food-ordering`.
+The intended image tags are listed above. Docker Hub's TLS handshake timed out during the first push, so the lab also uses a local OCI registry at http://localhost:5001.
+
+~~~powershell
+docker run -d --name food-ordering-registry -p 127.0.0.1:5001:5000 registry:2
+docker tag ronak0987/food-ordering-frontend:v1 localhost:5001/food-ordering-frontend:v1
+docker tag ronak0987/food-ordering-backend:v1 localhost:5001/food-ordering-backend:v1
+docker push localhost:5001/food-ordering-frontend:v1
+docker push localhost:5001/food-ordering-backend:v1
+Invoke-RestMethod http://localhost:5001/v2/_catalog
+kind load docker-image ronak0987/food-ordering-frontend:v1 ronak0987/food-ordering-backend:v1 --name food-ordering
+~~~
+
+Registry tag endpoints: [frontend](http://localhost:5001/v2/food-ordering-frontend/tags/list), [backend](http://localhost:5001/v2/food-ordering-backend/tags/list). Kind can load the built images locally with the same deployment tags, while the registry retains pushed copies. For a remote cluster, use an accessible registry and change the image names in the manifests.
 
 ~~~powershell
 ./scripts/deploy.ps1
@@ -62,7 +74,7 @@ Prometheus targets backend.food-ordering.svc.cluster.local:8080 at /actuator/pro
 | HTTP 5xx rate | `sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))` | Server errors per second. An empty response means there is no matching series. The dashboard adds `or vector(0)` to plot zero in that case. |
 | Availability | `up{job="food-ordering-spring"}` | 1 means the backend service was successfully scraped. This installation does not include kube-state-metrics. |
 
-The dashboard is named **Food Ordering Application Performance**. The alert uses the p95 of /api/menu and /api/orders, evaluates every 15 seconds, requires p95 > 1 second for two minutes, and gates on > 0.1 requests per second. Idle data is treated as OK. The controlled local test enables delayMs via the lab ConfigMap and caps it at 3 seconds.
+The dashboard is named **Food Ordering Application Performance**. The alert uses the p95 of /api/menu and /api/orders, evaluates every 30 seconds, requires p95 > 1 second for two minutes, and gates on > 0.1 requests per second. Idle data is treated as OK. The controlled local test enables delayMs via the lab ConfigMap and caps it at 3 seconds.
 
 ~~~powershell
 $until = (Get-Date).AddMinutes(4)
@@ -83,3 +95,4 @@ Open Grafana Alerting > Alert rules to inspect Pending and Firing states. Stop t
 - scripts/deploy.ps1 — reproducible application and monitoring deployment
 
 Original task paper: [Set B](https://github.com/atindeRR/SSED-ESE-Set-B).
+
